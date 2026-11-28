@@ -15,7 +15,7 @@ import java.util.*
 
 /**
  * The Friends tab of the cabinet. Everything acts as the signed-in subscriber;
- * /subscriber/** is already limited to that role in SecurityConfig.
+ * SecurityConfig already limits every path under /subscriber to that role.
  */
 @RestController
 @RequestMapping("/subscriber/peers")
