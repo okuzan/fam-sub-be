@@ -142,6 +142,21 @@ Deleting a charge returns its card payments to review. A service with
 `fixedMonthlyCharge` (YouTube, billed by Google in UAH) is instead charged its
 price daily-idempotently by `FixedChargeService`.
 
+Subscribers can also track debts between themselves (`peer/`, the cabinet's
+Friends tab, `/subscriber/peers`). It is a notebook, deliberately outside the
+chain above: a `PeerInvoice` never touches `Invoice`, `Subscriber.balance`,
+standing, reminders or the bank sync, because that money goes from one
+subscriber to the other and never through the admin's account. Two subscribers
+first connect with a `PeerConnection`: one asks by email, the other accepts.
+A request is stored and answered the same way whether or not the email is a
+subscriber, and a declined one still reads as pending to the requester, so the
+feature cannot be used to find out who is in FamSub. Then either can invoice
+the other; the creditor marks it paid, reopens or cancels it, and the debtor
+can say they paid (which only notifies) or decline. `PeerService` publishes a
+`PeerEmail` per change, sent after commit through the one `peer-email`
+template with Reply-To set to the other subscriber rather than the family
+inbox. The admin has no screen for any of it.
+
 A subscriber is archived when they have no current or upcoming membership,
 nothing unpaid or waiting to be invoiced, and a zero balance
 (`SubscriberService.isArchived`). It is derived on every read, never stored,

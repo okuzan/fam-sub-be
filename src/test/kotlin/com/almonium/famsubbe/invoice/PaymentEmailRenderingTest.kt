@@ -5,6 +5,8 @@ import com.almonium.famsubbe.config.AppEmailProperties
 import com.almonium.famsubbe.config.PaymentProperties
 import com.almonium.famsubbe.config.ZeptoMailProperties
 import com.almonium.famsubbe.payment.PaymentDetailsService
+import com.almonium.famsubbe.peer.PeerEmail
+import com.almonium.famsubbe.peer.PeerEmailNote
 import com.almonium.famsubbe.subscriber.Subscriber
 import com.almonium.famsubbe.subscriber.SubscriberRepository
 import com.almonium.famsubbe.subscriber.SubscriberStandingService
@@ -103,6 +105,34 @@ class PaymentEmailRenderingTest {
 
         val html = rendered.single()
         assertContains(html, "You’re all paid up, Поліна")
+        assertFalse("/pay/" in html)
+    }
+
+    @Test
+    fun `a peer invoice email sends them to the friend, not to the pay page`() {
+        val sent = emailService.sendPeerEmail(
+            PeerEmail(
+                toEmail = "polina@example.com",
+                toName = "Поліна",
+                replyToEmail = "taras@example.com",
+                replyToName = "Тарас",
+                subject = "Тарас sent you an invoice",
+                preheader = "Concert tickets",
+                eyebrow = "Invoice from Тарас",
+                headline = "Тарас says you owe them",
+                lead = "Pay Тарас directly, not FamSub.",
+                amount = BigDecimal("250.00"),
+                notes = listOf(PeerEmailNote("What for", "Concert tickets"), PeerEmailNote("How to pay Тарас", "Mono 4441"))
+            )
+        )
+
+        assertTrue(sent)
+        val html = rendered.single()
+        assertContains(html, "250,00")
+        assertContains(html, "Concert tickets")
+        assertContains(html, "Mono 4441")
+        assertContains(html, "https://famsub.example/subscriber/cabinet?tab=friends")
+        assertContains(html, "no money goes through FamSub")
         assertFalse("/pay/" in html)
     }
 

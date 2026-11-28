@@ -7,6 +7,7 @@ import com.almonium.famsubbe.reporting.WeeklySituationInvoiceDto
 import com.almonium.famsubbe.accounting.LedgerEntry
 import com.almonium.famsubbe.payment.PaymentDetails
 import com.almonium.famsubbe.payment.PaymentDetailsService
+import com.almonium.famsubbe.peer.PeerEmail
 import com.almonium.famsubbe.util.BillingTime
 import com.almonium.famsubbe.util.HtmlFileWriter
 import org.slf4j.LoggerFactory
@@ -382,7 +383,36 @@ class DefaultInvoiceEmailService(
         }
     }
 
-    private fun sendEmail(toEmail: String, toName: String?, subject: String, htmlContent: String): Boolean {
+    override fun sendPeerEmail(email: PeerEmail): Boolean {
+        return try {
+            val context = emailContext(
+                email.subject,
+                email.preheader,
+                webDomain,
+                "This is between you and ${email.replyToName}. FamSub only keeps track: it isn’t part of your " +
+                    "subscription invoices and no money goes through FamSub. Replies to this email go to ${email.replyToName}."
+            )
+            context.setVariable("email", email)
+            context.setVariable("friendsUrl", "$cabinetUrl?tab=friends")
+
+            val htmlContent = templateEngine.process("peer-email", context)
+            sendEmail(
+                email.toEmail, email.toName, email.subject, htmlContent,
+                replyToAddresses = listOf(mapOf("address" to email.replyToEmail, "name" to email.replyToName))
+            )
+        } catch (e: Exception) {
+            log.error("Failed to send peer email to {}", email.toEmail, e)
+            false
+        }
+    }
+
+    private fun sendEmail(
+        toEmail: String,
+        toName: String?,
+        subject: String,
+        htmlContent: String,
+        replyToAddresses: List<Map<String, String>> = replyTo(appEmailProperties.replyTo)
+    ): Boolean {
         if (appEmailProperties.dryRun) {
             log.info("Email sending is disabled. Skipping sending email to {}", toEmail)
             htmlFileWriter.saveHtmlToFile(EmailLogo.embedForPreview(htmlContent))
@@ -403,7 +433,7 @@ class DefaultInvoiceEmailService(
                 )
             ),
             "subject" to subject,
-            "reply_to" to replyTo(appEmailProperties.replyTo),
+            "reply_to" to replyToAddresses,
             "htmlbody" to htmlContent,
             "inline_images" to EmailLogo.inlineImages()
         )

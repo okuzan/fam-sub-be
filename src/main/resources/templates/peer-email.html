@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Everything subscribers tell each other: connection requests, peer invoices and what happened to them. -->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{email-layout :: layout(~{::sections})}">
+<body>
+<th:block th:fragment="sections">
+
+<tr><td class="fs-line" style="padding:32px 36px 28px;">
+    <table th:replace="~{email-layout :: eyebrow(text=${email.eyebrow}, badge=${email.badge}, muted=${email.badgeMuted})}"></table>
+    <div style="height:12px; line-height:12px; font-size:0;">&nbsp;</div>
+    <div th:replace="~{email-layout :: headline(text=${email.headline})}"></div>
+    <div style="height:8px; line-height:8px; font-size:0;">&nbsp;</div>
+    <p th:replace="~{email-layout :: lead(text=${email.lead})}"></p>
+    <th:block th:if="${email.amount != null}">
+        <div style="height:18px; line-height:18px; font-size:0;">&nbsp;</div>
+        <div th:replace="~{email-layout :: bigAmount(amount=${email.amount}, struck=${email.amountStruck})}"></div>
+    </th:block>
+    <th:block th:each="note : ${email.notes}">
+        <div style="height:20px; line-height:20px; font-size:0;">&nbsp;</div>
+        <table th:replace="~{email-layout :: note(label=${note.label}, text=${note.text})}"></table>
+    </th:block>
+</td></tr>
+
+<tr th:replace="~{email-layout :: cardLink(text='Open it in your cabinet', url=${friendsUrl})}"></tr>
+
+</th:block>
+</body>
+</html>

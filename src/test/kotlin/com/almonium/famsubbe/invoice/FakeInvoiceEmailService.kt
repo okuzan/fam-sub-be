@@ -2,6 +2,7 @@ package com.almonium.famsubbe.invoice
 
 import com.almonium.famsubbe.accounting.LedgerEntry
 import com.almonium.famsubbe.payment.PaymentDetails
+import com.almonium.famsubbe.peer.PeerEmail
 import com.almonium.famsubbe.reporting.WeeklySituationInvoiceDto
 import com.almonium.famsubbe.subscriber.ActiveSubscriptionDto
 import java.math.BigDecimal
@@ -46,4 +47,6 @@ internal class FakeInvoiceEmailService : InvoiceEmailService {
     override fun sendCreditNoteEmail(email: CreditNoteEmail) = succeeds
 
     override fun sendInvoiceCancelledEmail(invoice: Invoice, totalAmountOwed: BigDecimal) = succeeds
+
+    override fun sendPeerEmail(email: PeerEmail) = succeeds
 }

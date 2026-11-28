@@ -4,6 +4,7 @@ import com.almonium.famsubbe.subscriber.ActiveSubscriptionDto
 import com.almonium.famsubbe.reporting.WeeklySituationInvoiceDto
 import com.almonium.famsubbe.accounting.LedgerEntry
 import com.almonium.famsubbe.payment.PaymentDetails
+import com.almonium.famsubbe.peer.PeerEmail
 import java.math.BigDecimal
 
 interface InvoiceEmailService {
@@ -43,4 +44,7 @@ interface InvoiceEmailService {
 
     /** [totalAmountOwed] is what the subscriber owes now that [invoice] is void. */
     fun sendInvoiceCancelledEmail(invoice: Invoice, totalAmountOwed: BigDecimal): Boolean
+
+    /** A notification from one subscriber to another; replies go to the sender, not the family inbox. */
+    fun sendPeerEmail(email: PeerEmail): Boolean
 }
