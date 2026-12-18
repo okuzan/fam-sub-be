@@ -301,7 +301,7 @@ class InvoiceService(
             .orElseThrow { IllegalArgumentException("Subscriber not found: ${request.subscriberId}") }
 
         val now = Instant.now()
-        val invoiceDate = request.invoiceDate ?: BillingTime.dateOf(now)
+        val invoiceDate = request.invoiceDate ?: source.invoiceDate ?: BillingTime.dateOf(now)
         val invoiceMonth = YearMonth.from(invoiceDate)
         val invoice = invoiceRepository.save(
             Invoice().apply {
